@@ -27,7 +27,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnLock = Button(this).apply {
-            text = "DNS এবং Uninstall চিরস্থায়ীভাবে লক করুন"
+            text = "DNS এবং VPN লক করুন (অন্য অ্যাপ চালু থাকবে)"
             setOnClickListener {
                 if (dpm.isDeviceOwnerApp(packageName)) {
                     applyStrictRestrictions()
@@ -50,15 +50,19 @@ class MainActivity : AppCompatActivity() {
             // ১. Private DNS পরিবর্তন করা সম্পূর্ণ বন্ধ (ভাষা নির্বিশেষে কাজ করবে)
             dpm.addUserRestriction(adminComponent, UserManager.DISALLOW_CONFIG_PRIVATE_DNS)
 
-            // ২. অ্যাপটি আনইনস্টল করা ব্লক করা
+            // ২. যেকোনো VPN কনফিগার বা কানেক্ট করা সম্পূর্ণ বন্ধ
+            // (এর ফলে প্লে স্টোর থেকে কোনো VPN নামালেও সেটি কানেক্ট হতে পারবে না)
+            dpm.addUserRestriction(adminComponent, UserManager.DISALLOW_CONFIG_VPN)
+
+            // ৩. DNS Guard অ্যাপটি আনইনস্টল করা ব্লক করা
             dpm.setUninstallBlocked(adminComponent, packageName, true)
 
-            // ৩. সেফ মোডে বুট করা বন্ধ রাখা
+            // ৪. সেফ মোডে বুট করা বন্ধ রাখা
             dpm.addUserRestriction(adminComponent, UserManager.DISALLOW_SAFE_BOOT)
 
             Toast.makeText(
                 this,
-                "সফলভাবে লক হয়েছে! এটি এখন ফ্যাক্টরি রিসেট ছাড়া সরবে না।",
+                "সফলভাবে লক হয়েছে! এখন অন্য অ্যাপ ইনস্টল করা যাবে, কিন্তু DNS ও VPN বদলানো যাবে না।",
                 Toast.LENGTH_LONG
             ).show()
         } catch (e: SecurityException) {
